@@ -1,6 +1,8 @@
 from abc import abstractmethod, ABC
 from typing import Literal
 
+import pytest
+
 from overrides import override, EnforceOverrides
 
 
@@ -74,6 +76,25 @@ def test_literal_failure_not_accepting_all():
         raise AssertionError("Should not go here")
     except TypeError:
         pass
+
+
+class ZeroBase:
+    def method(self, value: Literal[0]):
+        pass
+
+
+def test_literal_distinguishes_zero_from_false():
+    with pytest.raises(TypeError, match="value"):
+
+        class Narrowed(ZeroBase):
+            @override
+            def method(self, value: Literal[False]):
+                pass
+
+    class Widened(ZeroBase):
+        @override
+        def method(self, value: Literal[False, 0]):
+            pass
 
 
 def test_can_not_override_with_positional_only():

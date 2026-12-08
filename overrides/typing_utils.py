@@ -273,7 +273,10 @@ def normalize(type_: Type) -> NormalizedType:
         return NormalizedType(_normalize_aliases(type_))
     origin = _normalize_aliases(origin)
 
-    if is_union(origin):  # sort args when the origin is Union
+    if origin is Literal:
+        # Literal equivalence depends on both type and value (PEP 586).
+        args = tuple((type(value), value) for value in args)
+    elif is_union(origin):  # sort args when the origin is Union
         args = _normalize_args(frozenset(args))
     else:
         args = _normalize_args(args)
