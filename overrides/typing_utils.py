@@ -30,6 +30,18 @@ if hasattr(typing, "Literal"):
 else:
     Literal = None
 
+# `typing_extensions.Literal` is a distinct object from `typing.Literal` on
+# some Python/typing_extensions version combinations, so a subclass typed
+# with the typing_extensions variant has an origin that isn't `is Literal`.
+LITERAL_TYPES = {t for t in (Literal,) if t is not None}
+try:
+    import typing_extensions
+
+    if hasattr(typing_extensions, "Literal"):
+        LITERAL_TYPES.add(typing_extensions.Literal)
+except ImportError:
+    pass
+
 if hasattr(typing, "_TypedDictMeta"):
     _TypedDictMeta = getattr(typing, "_TypedDictMeta")
 else:
@@ -389,8 +401,8 @@ def _is_normal_subtype(
         )
 
     # Literal
-    if right.origin is Literal:
-        if left.origin is not Literal:
+    if right.origin in LITERAL_TYPES:
+        if left.origin not in LITERAL_TYPES:
             return False
         return set(left.args).issubset(set(right.args))
 
